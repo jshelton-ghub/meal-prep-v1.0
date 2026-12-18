@@ -192,7 +192,9 @@
 
   .rec-actions { display: flex; gap: 8px; margin: 10px 0 8px; }
   .rec-actions .btn { flex: 1; }
-  .exp { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin: 0 0 12px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
+  .exp-wrap { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+  .exp-wrap[hidden] { display: none; }
+  .exp { width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; border: 1px solid var(--line); padding: 14px 14px calc(16px + env(safe-area-inset-bottom)); margin: 0; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
   .exp .btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 8px 14px; text-align: left; }
   .exp .btn small { font-weight: 400; color: var(--muted); font-size: 0.78rem; }
   .morebox { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; background: var(--surface); }
@@ -340,12 +342,13 @@
         <button class="btn primary" id="rec-add" type="button">+ Add recipe</button>
         <button class="btn" id="rec-export" type="button">Export…</button>
       </div>
-      <div class="exp" id="exp-panel" hidden>
+      <div class="exp-wrap" id="exp-panel" hidden><div class="exp" role="dialog" aria-label="Export recipes">
         <b>Export the recipes switched on</b>
         <p class="hint" id="exp-count"></p>
         <button class="btn" id="exp-book" type="button"><span>Cookbook page</span><small>Photos included. Open it, then Share → Print → save as PDF</small></button>
         <button class="btn" id="exp-json" type="button"><span>Backup file (.json)</span><small>Photos included. Can be restored into the app</small></button>
         <button class="btn" id="exp-txt" type="button"><span>Plain text (.txt)</span><small>No photos</small></button>
+        <button class="btn" id="exp-close" type="button" style="align-items:center">Cancel</button></div>
       </div>
       <input type="search" id="rec-search" class="search" placeholder="Search recipes" aria-label="Search recipes">
       <div id="rec-cards"></div>
@@ -937,7 +940,7 @@ $("#rec-add").onclick = () => { closeAdd("form"); };
 $("#rec-back").onclick = () => setRecMode("list");
 
 /* ---------- Export, backup, restore ---------- */
-const APP_VERSION = "1.3";
+const APP_VERSION = "1.6";
 const slug = t => (t || "recipes").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "recipes";
 async function saveOut(filename, mime, text) {
   const blob = new Blob([text], { type: mime });
@@ -956,25 +959,63 @@ function recipeAsText(r) {
   const f = factor(r), sv = servesOf(r);
   return [r.name.toUpperCase(), r.creator ? "By " + r.creator : "", "Serves " + sv, r.url ? "Original: " + r.url : "", "", "INGREDIENTS", ...ingLines(r).map(l => "- " + l), "", r.steps.length ? "METHOD" : "", ...r.steps.map((st, n) => (n + 1) + ". " + scaleStep(st, f)), r.note ? "\nNote: " + r.note : ""].filter((l, n, a) => l !== "" || (a[n - 1] !== "" && n)).join("\n");
 }
+function colorOf(r) { const m = /--c-[a-z]+/.exec(r.color || ""); const v = m ? getComputedStyle(document.documentElement).getPropertyValue(m[0]).trim() : ""; return v || "#1D6B52"; }
 function cookbookHTML(list) {
-  const rows = list.map((r, n) => {
-    const f = factor(r), sv = servesOf(r);
-    return `<section class="rp"><h2>${esc(r.name)}</h2>${r.creator ? `<p class="by">By ${esc(r.creator)}</p>` : ""}<p class="sv">Serves ${sv}</p>${r.photo && r.photo.indexOf("data:image/") === 0 ? `<img src="${r.photo}" alt="">` : ""}<h3>Ingredients</h3><ul>${ingLines(r).map(l => `<li>${esc(l)}</li>`).join("")}</ul>${r.steps.length ? `<h3>Method</h3><ol>${r.steps.map(st => `<li>${esc(scaleStep(st, f))}</li>`).join("")}</ol>` : ""}${r.note ? `<p class="nt">${esc(r.note)}</p>` : ""}</section>`;
+  const photos = list.filter(r => r.photo && r.photo.indexOf("data:image/") === 0).slice(0, 4);
+  const cover = photos.length ? `<div class="collage c${photos.length}">${photos.map(r => `<img src="${r.photo}" alt="">`).join("")}</div>` : "";
+  const toc = list.map((r, n) => `<li><span class="tn">${String(n + 1).padStart(2, "0")}</span><span class="tt"><b>${esc(r.name)}</b>${r.creator ? `<i>${esc(r.creator)}</i>` : ""}</span></li>`).join("");
+  const rows = list.map(r => {
+    const f = factor(r), sv = servesOf(r), c = colorOf(r);
+    const hero = r.photo && r.photo.indexOf("data:image/") === 0 ? `<div class="hero" style="background-image:url('${r.photo}')"></div>` : `<div class="hero ph" style="background:${c}"><span>${esc((r.name || "?").charAt(0))}</span></div>`;
+    return `<section class="rp" style="--c:${c}">${hero}
+<div class="head"><h2>${esc(r.name)}</h2><div class="meta">${r.creator ? `<span>By ${esc(r.creator)}</span>` : ""}<span>Serves ${sv}</span>${r.steps.length ? `<span>${r.steps.length} steps</span>` : ""}</div>${r.url ? `<p class="lk">Original recipe: <a href="${esc(r.url)}">${esc(r.url)}</a></p>` : ""}</div>
+<div class="cols"><aside><h3>Ingredients</h3><ul>${ingLines(r).map(l => `<li>${esc(l)}</li>`).join("")}</ul></aside>
+<div class="method">${r.steps.length ? `<h3>Method</h3><ol>${r.steps.map(st => `<li>${esc(scaleStep(st, f))}</li>`).join("")}</ol>` : ""}${r.note ? `<p class="nt">${esc(r.note)}</p>` : ""}</div></div></section>`;
   }).join("");
-  const toc = list.map(r => `<li>${esc(r.name)}</li>`).join("");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recipe book</title><style>
-body{font-family:Georgia,serif;color:#222;max-width:720px;margin:0 auto;padding:24px;line-height:1.5}
-.cover{text-align:center;padding:90px 0 40px;page-break-after:always}.cover h1{font-size:2.6rem;margin:0 0 8px}.cover p{color:#666}.cover ol{text-align:left;display:inline-block;margin-top:30px}
-.rp{page-break-before:always;padding-top:8px}.rp h2{font-size:1.9rem;margin:0}.by,.sv{margin:2px 0;color:#666}.rp img{width:100%;max-height:320px;object-fit:cover;border-radius:8px;margin:12px 0}
-h3{margin:18px 0 6px;font-size:1.05rem;text-transform:uppercase;letter-spacing:.06em}li{margin:3px 0}.nt{background:#f4f1ec;padding:8px 12px;border-radius:6px}
-@media print{body{padding:0}}</style></head><body><div class="cover"><h1>Recipe book</h1><p>${list.length} recipe${list.length === 1 ? "" : "s"}</p><ol>${toc}</ol></div>${rows}</body></html>`;
+@page{size:A4;margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#e9e6df;font-family:Georgia,"Times New Roman",serif;color:#2b2a27;line-height:1.5}
+.bar{position:sticky;top:0;z-index:5;background:#1D6B52;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font:600 14px system-ui,sans-serif}
+.bar button{font:600 14px system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:0;background:#fff;color:#1D6B52}
+.page{width:210mm;min-height:297mm;margin:16px auto;background:#fbf9f4;overflow:hidden;position:relative;break-after:page}
+.cover{background:#1D6B52;color:#f6f1e6;display:flex;flex-direction:column;justify-content:space-between;padding:22mm 18mm}
+.cover small{letter-spacing:.3em;text-transform:uppercase;font:600 12px system-ui,sans-serif;opacity:.8}
+.cover h1{font-size:54px;line-height:1.05;margin:10px 0 6px;font-weight:700}.cover p{margin:0;font-size:18px;opacity:.85;font-style:italic}
+.collage{display:grid;gap:8px;height:120mm;margin:14mm 0}.collage img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+.c1{grid-template-columns:1fr}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr}.c3 img:first-child{grid-row:span 2}.c4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.tocp{padding:22mm 20mm}.tocp h2{font-size:34px;margin:0 0 14px;color:#1D6B52}
+.tocp ul{list-style:none;margin:0;padding:0}.tocp li{display:flex;gap:16px;align-items:baseline;padding:11px 0;border-bottom:1px solid #e3ddd0}
+.tn{font:700 14px system-ui,sans-serif;color:#1D6B52;width:26px}.tt b{font-size:19px;font-weight:600;display:block}.tt i{color:#8a8578;font-size:14px}
+.rp{width:210mm;min-height:297mm;margin:16px auto;background:#fbf9f4;overflow:hidden;break-before:page}
+.hero{height:88mm;background-size:cover;background-position:center}.hero.ph{display:flex;align-items:center;justify-content:center}.hero.ph span{font-size:120px;color:rgba(255,255,255,.35);font-weight:700}
+.head{padding:10mm 16mm 4mm}.head h2{font-size:38px;line-height:1.1;margin:0 0 10px;color:var(--c)}
+.meta{display:flex;flex-wrap:wrap;gap:8px}.meta span{font:600 12px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);padding:5px 12px;border-radius:99px}
+.cols{display:grid;grid-template-columns:36% 1fr;gap:10mm;padding:4mm 16mm 16mm}
+aside{background:color-mix(in srgb,var(--c) 9%,#fff);border-radius:14px;padding:6mm 6mm;align-self:start}
+h3{font:700 12px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--c);margin:0 0 8px}
+aside ul{margin:0;padding:0;list-style:none}aside li{padding:6px 0 6px 18px;border-bottom:1px dotted #cfc8b8;font-size:14.5px;position:relative}aside li:last-child{border:0}
+aside li::before{content:"";position:absolute;left:0;top:14px;width:7px;height:7px;border-radius:50%;background:var(--c)}
+ol{list-style:none;counter-reset:s;margin:0;padding:0}ol li{counter-increment:s;position:relative;padding:0 0 14px 40px;font-size:15.5px;break-inside:avoid}
+ol li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;font:700 13px/28px system-ui,sans-serif;text-align:center}
+.lk{font:13px system-ui,sans-serif;color:#6b665a;word-break:break-all;margin:10px 0 0}.lk a{color:var(--c)}.nt{margin-top:6px;padding:10px 14px;border-left:4px solid var(--c);background:#f1ece0;font-size:14px;border-radius:0 8px 8px 0}
+@media print{body{background:none}.bar{display:none}.page,.rp{margin:0}}
+@media (max-width:700px){.page,.rp{width:100%}.cols{grid-template-columns:1fr}.cover h1{font-size:40px}}
+</style></head><body>
+<div class="bar"><span>Your recipe book</span><button onclick="window.print()">Print / Save as PDF</button></div>
+<div class="page cover"><div><small>A collection of</small><h1>Recipes</h1><p>${list.length} favourite${list.length === 1 ? "" : "s"}</p></div>${cover}<small>Made with Meal prep</small></div>
+<div class="page tocp"><h2>Contents</h2><ul>${toc}</ul></div>
+${rows}</body></html>`;
 }
 $("#rec-export").onclick = () => {
   const p = $("#exp-panel"), n = selectedRecipes().length;
-  p.hidden = !p.hidden;
+  p.hidden = false;
   $("#exp-count").textContent = n ? `${n} recipe${n === 1 ? " is" : "s are"} switched on and will be included.` : "No recipes are switched on. Use the switches below to choose which to export.";
 };
+$("#exp-close").onclick = () => { $("#exp-panel").hidden = true; };
+$("#exp-panel").onclick = e => { if (e.target.id === "exp-panel") $("#exp-panel").hidden = true; };
 function doExport(kind) {
+  $("#exp-panel").hidden = true;
   const list = selectedRecipes(); if (!list.length) { toast("Switch on at least one recipe first"); return; }
   if (kind === "book") saveOut("recipe-book.html", "text/html", cookbookHTML(list));
   else if (kind === "json") saveOut("meal-prep-recipes.json", "application/json", backupJSON(list));
