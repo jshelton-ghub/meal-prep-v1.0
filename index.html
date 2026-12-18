@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Meal prep">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#F1F5F2">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("mp-theme")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
@@ -38,16 +39,14 @@
     --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #101A1C;
-      --surface: #172326;
-      --ink: #E7EEEB;
-      --muted: #9AACAF;
-      --line: #2A3A3D;
-      --accent: #D9B6E6;
-      --accent-ink: #1B1020;
-      --focus: #7FB0EA;
+    :root[data-theme="auto"] {
+      --bg: #101A1C; --surface: #172326; --ink: #E7EEEB; --muted: #9AACAF; --line: #2A3A3D;
+      --accent: #D9B6E6; --accent-ink: #1B1020; --focus: #7FB0EA;
     }
+  }
+  :root[data-theme="dark"] {
+    --bg: #101A1C; --surface: #172326; --ink: #E7EEEB; --muted: #9AACAF; --line: #2A3A3D;
+    --accent: #D9B6E6; --accent-ink: #1B1020; --focus: #7FB0EA;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -155,7 +154,7 @@
   .savebar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
   .savebar .note { font-size: 0.85rem; color: var(--muted); flex: 1; min-width: 200px; }
   .savebar .note.warn { color: #B3261E; font-weight: 600; }
-  @media (prefers-color-scheme: dark) { .savebar .note.warn { color: #FF8A80; } }
+  @media (prefers-color-scheme: dark) { :root[data-theme="auto"] .savebar .note.warn { color: #FF8A80; } } :root[data-theme="dark"] .savebar .note.warn { color: #FF8A80; }
   .empty { padding: 28px 16px; text-align: center; color: var(--muted); background: var(--surface); border: 1.5px dashed var(--line); border-radius: 10px; }
 
   /* Recipes */
@@ -191,6 +190,19 @@
   .recipe-pills { margin-top: 14px; }
   .foot { margin-top: 36px; font-size: 0.85rem; color: var(--muted); max-width: 62ch; }
 
+  .rec-actions { display: flex; gap: 8px; margin: 10px 0 8px; }
+  .rec-actions .btn { flex: 1; }
+  .exp { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin: 0 0 12px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
+  .exp .btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 8px 14px; text-align: left; }
+  .exp .btn small { font-weight: 400; color: var(--muted); font-size: 0.78rem; }
+  .morebox { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; background: var(--surface); }
+  #theme-seg { display: flex; } #theme-seg button { flex: 1; }
+  .morebox .btn { display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; }
+  .photo-pick { display: flex; align-items: center; gap: 10px; }
+  .pp-img { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; border: 1.5px solid var(--line); flex: none; }
+  .pp-btn { flex: 1; min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 2px dashed var(--accent); border-radius: 12px; color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); font-weight: 600; font-size: 1rem; cursor: pointer; }
+  .pp-btn:active { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+  .pp-rm { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--muted); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .toast {
     position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
     background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 8px;
@@ -205,7 +217,8 @@
   }
   /* ---- Phone-app look (matches the wireframe) ---- */
   :root { --bg: #F4F4F1; --line: #C9CDD1; --ink: #1F2328; --muted: #555B61; --accent: #1D6B52; --accent-ink: #FFFFFF; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #101A1C; --line: #34444A; --ink: #E7EEEB; --muted: #A5B4B7; --accent: #6FD0A8; --accent-ink: #0B2A1F; } }
+  @media (prefers-color-scheme: dark) { :root[data-theme="auto"] { --bg: #101A1C; --line: #34444A; --ink: #E7EEEB; --muted: #A5B4B7; --accent: #6FD0A8; --accent-ink: #0B2A1F; } }
+  :root[data-theme="dark"] { --bg: #101A1C; --line: #34444A; --ink: #E7EEEB; --muted: #A5B4B7; --accent: #6FD0A8; --accent-ink: #0B2A1F; }
   .wrap { max-width: 520px; padding: 12px 16px 110px; }
   header { margin: 0; }
   .savebar { margin: 0 0 6px; }
@@ -267,7 +280,7 @@
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-shop" aria-selected="true" aria-controls="view-shop">List</button>
     <button class="tab" role="tab" id="tab-recipes" aria-selected="false" aria-controls="view-recipes">Recipes</button>
-    <button class="tab" role="tab" id="tab-add" aria-selected="false" aria-controls="view-recipes">Add</button>
+    <button class="tab" role="tab" id="tab-more" aria-selected="false" aria-controls="view-more">More</button>
   </div>
 
   <section id="view-shop" role="tabpanel" aria-labelledby="tab-shop">
@@ -298,9 +311,42 @@
     <p class="foot">A blank quantity means none was given. Quantities follow the servings set on each recipe. If two recipes need the same thing you’ll see it on two lines.</p>
   </section>
 
+  <section id="view-more" role="tabpanel" aria-labelledby="tab-more" hidden>
+    <h1 class="vt">More</h1>
+    <p class="sub">Appearance</p>
+    <div class="morebox">
+      <span class="seg" role="group" aria-label="Appearance" id="theme-seg">
+        <button type="button" data-th="light" aria-pressed="true">Light</button>
+        <button type="button" data-th="dark" aria-pressed="false">Dark</button>
+        <button type="button" data-th="auto" aria-pressed="false">Match phone</button>
+      </span>
+    </div>
+    <p class="sub" style="margin-top:22px">Back up and restore</p>
+    <div class="morebox">
+      <button class="btn primary" id="more-backup" type="button">Back up all recipes</button>
+      <p class="hint">Saves every recipe, with photos, as one file you can keep in Files or iCloud.</p>
+      <label class="btn" for="more-restore">Restore from a backup</label>
+      <input type="file" id="more-restore" accept=".json,application/json" hidden>
+      <p class="hint">Adds any recipes from the file that aren’t already here. Nothing is overwritten.</p>
+    </div>
+    <p class="sub" style="margin-top:22px">About</p>
+    <div class="morebox"><p class="hint" id="about-ver"></p></div>
+  </section>
+
   <section id="view-recipes" role="tabpanel" aria-labelledby="tab-recipes" hidden>
     <div id="rec-list-view">
       <h1 class="vt">Recipes</h1><p class="sub" id="rec-sub"></p>
+      <div class="rec-actions">
+        <button class="btn primary" id="rec-add" type="button">+ Add recipe</button>
+        <button class="btn" id="rec-export" type="button">Export…</button>
+      </div>
+      <div class="exp" id="exp-panel" hidden>
+        <b>Export the recipes switched on</b>
+        <p class="hint" id="exp-count"></p>
+        <button class="btn" id="exp-book" type="button"><span>Cookbook page</span><small>Photos included. Open it, then Share → Print → save as PDF</small></button>
+        <button class="btn" id="exp-json" type="button"><span>Backup file (.json)</span><small>Photos included. Can be restored into the app</small></button>
+        <button class="btn" id="exp-txt" type="button"><span>Plain text (.txt)</span><small>No photos</small></button>
+      </div>
       <input type="search" id="rec-search" class="search" placeholder="Search recipes" aria-label="Search recipes">
       <div id="rec-cards"></div>
     </div>
@@ -312,8 +358,11 @@
       <div class="share-head"><b id="add-title">Recipe details</b></div>
       <label class="fld">Name<input type="text" id="add-name" autocomplete="off"></label>
       <div class="fld">Photo (optional)
-        <div class="row"><img id="add-photo-prev" class="thumb" alt="" hidden>
-        <label class="btn" for="add-photo">Take or choose photo</label><button class="btn" id="add-photo-rm" type="button" hidden>Remove photo</button></div>
+        <div class="photo-pick">
+          <img id="add-photo-prev" class="pp-img" alt="" hidden>
+          <label class="pp-btn" for="add-photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.4"/></svg><span id="pp-label">Add a photo</span></label>
+          <button class="pp-rm" id="add-photo-rm" type="button" hidden>Remove</button>
+        </div>
         <input type="file" id="add-photo" accept="image/*" hidden></div>
       <label class="fld">Creator (optional)<input type="text" id="add-creator" autocomplete="off"></label>
       <label class="fld">Servings it is written for<input type="number" id="add-serves" min="1" max="99" inputmode="numeric"></label>
@@ -678,7 +727,7 @@ function renderRecipePills() {
   const box = $("#rec-cards"), q = ($("#rec-search").value || "").toLowerCase().trim();
   const list = RECIPES.filter(r => !q || (r.name + " " + (r.creator || "") + " " + (r.source || "")).toLowerCase().indexOf(q) >= 0);
   $("#rec-sub").textContent = RECIPES.length ? `${RECIPES.length} saved · ${RECIPES.filter(r => state.included.has(r.id)).length} on the list` : "";
-  if (!list.length) { box.innerHTML = `<div class="empty">${RECIPES.length ? "No recipes match." : "No recipes yet. Tap Add below to paste one in."}</div>`; return; }
+  if (!list.length) { box.innerHTML = `<div class="empty">${RECIPES.length ? "No recipes match." : "No recipes yet. Tap + Add recipe above to paste one in."}</div>`; return; }
   box.innerHTML = list.map(r => `<div class="rcard"><button type="button" class="rcard-main" data-open="${r.id}">${r.photo && r.photo.indexOf("data:image/") === 0 ? `<img class="rthumb" src="${r.photo}" alt="">` : `<span class="rthumb ph" style="--rc:${r.color}"></span>`}<span class="rtxt"><b>${esc(r.name)}</b><span>${esc(r.creator || r.source || "")}</span></span></button><button type="button" class="sw" role="switch" aria-checked="${state.included.has(r.id)}" aria-label="Include ${esc(r.name)} on the shopping list" data-sw="${r.id}"></button></div>`).join("");
 }
 $("#rec-cards").addEventListener("click", e => {
@@ -690,7 +739,7 @@ $("#rec-search").oninput = renderRecipePills;
 function renderRecipe() {
   const el = $("#recipe");
   const r = byId(state.recipe);
-  if (!r) { el.style.setProperty("--rc", "var(--line)"); el.innerHTML = '<p class="meta">No recipes yet. Tap Add recipe above to paste one in.</p>'; return; }
+  if (!r) { el.style.setProperty("--rc", "var(--line)"); el.innerHTML = '<p class="meta">No recipes yet. Go to Recipes and tap + Add recipe.</p>'; return; }
   el.style.setProperty("--rc", r.color);
   const f = factor(r), sv = servesOf(r);
   const groups = {};
@@ -798,7 +847,7 @@ $("#ai-add").onclick = () => {
   insertIngredient((q ? q + " " : "") + n + ($("#ai-opt").checked ? " (optional)" : ""), $("#ai-a").value);
   $("#ai-q").value = ""; $("#ai-n").value = ""; $("#ai-opt").checked = false; $("#ai-n").focus(); previewRecipe(); toast("Ingredient added. Tap Save to keep it.");
 };
-function showPhotoPrev(src) { const im = $("#add-photo-prev"); im.hidden = !src; if (src) im.src = src; $("#add-photo-rm").hidden = !src; }
+function showPhotoPrev(src) { const im = $("#add-photo-prev"); im.hidden = !src; if (src) im.src = src; $("#add-photo-rm").hidden = !src; $("#pp-label").textContent = src ? "Change photo" : "Add a photo"; }
 function resizePhoto(file, cb) {
   const url = URL.createObjectURL(file), im = new Image();
   im.onload = () => { const k = Math.min(1, 640 / Math.max(im.width, im.height)), c = document.createElement("canvas");
@@ -859,10 +908,10 @@ $("#add-save").onclick = saveRecipe;
 /* ---------- Tabs ---------- */
 let recMode = "list";
 function syncTabs() {
-  const shop = !$("#view-shop").hidden, form = recMode === "form" && !editingId;
+  const shop = !$("#view-shop").hidden, more = !$("#view-more").hidden;
   $("#tab-shop").setAttribute("aria-selected", shop);
-  $("#tab-recipes").setAttribute("aria-selected", !shop && !form);
-  $("#tab-add").setAttribute("aria-selected", !shop && form);
+  $("#tab-recipes").setAttribute("aria-selected", !shop && !more);
+  $("#tab-more").setAttribute("aria-selected", more);
 }
 function setRecMode(m) {
   recMode = m;
@@ -870,9 +919,10 @@ function setRecMode(m) {
   syncTabs();
 }
 function showTab(name) {
-  const shop = name === "shop";
+  const shop = name === "shop", more = name === "more";
   $("#view-shop").hidden = !shop;
-  $("#view-recipes").hidden = shop;
+  $("#view-more").hidden = !more;
+  $("#view-recipes").hidden = shop || more;
   if (name === "recipes") setRecMode("list"); else syncTabs();
   window.scrollTo(0, 0);
 }
@@ -882,8 +932,79 @@ function openRecipe(id) {
 }
 $("#tab-shop").onclick = () => showTab("shop");
 $("#tab-recipes").onclick = () => showTab("recipes");
-$("#tab-add").onclick = () => { showTab("recipes"); closeAdd("form"); $("#add-text").focus({ preventScroll: true }); };
+$("#tab-more").onclick = () => showTab("more");
+$("#rec-add").onclick = () => { closeAdd("form"); };
 $("#rec-back").onclick = () => setRecMode("list");
+
+/* ---------- Export, backup, restore ---------- */
+const APP_VERSION = "1.3";
+const slug = t => (t || "recipes").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "recipes";
+async function saveOut(filename, mime, text) {
+  const blob = new Blob([text], { type: mime });
+  try {
+    const file = new File([blob], filename, { type: mime });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("Saved " + filename);
+}
+const selectedRecipes = () => RECIPES.filter(r => state.included.has(r.id));
+function backupJSON(list) { return JSON.stringify({ app: "meal-prep", version: APP_VERSION, exported: new Date().toISOString(), recipes: list }); }
+function ingLines(r) { const f = factor(r); return r.items.map(i => { const q = scaleQ(i.q, f); return (q ? q + " " : "") + i.n + (i.note ? ", " + i.note : "") + (i.opt ? " (optional)" : ""); }); }
+function recipeAsText(r) {
+  const f = factor(r), sv = servesOf(r);
+  return [r.name.toUpperCase(), r.creator ? "By " + r.creator : "", "Serves " + sv, r.url ? "Original: " + r.url : "", "", "INGREDIENTS", ...ingLines(r).map(l => "- " + l), "", r.steps.length ? "METHOD" : "", ...r.steps.map((st, n) => (n + 1) + ". " + scaleStep(st, f)), r.note ? "\nNote: " + r.note : ""].filter((l, n, a) => l !== "" || (a[n - 1] !== "" && n)).join("\n");
+}
+function cookbookHTML(list) {
+  const rows = list.map((r, n) => {
+    const f = factor(r), sv = servesOf(r);
+    return `<section class="rp"><h2>${esc(r.name)}</h2>${r.creator ? `<p class="by">By ${esc(r.creator)}</p>` : ""}<p class="sv">Serves ${sv}</p>${r.photo && r.photo.indexOf("data:image/") === 0 ? `<img src="${r.photo}" alt="">` : ""}<h3>Ingredients</h3><ul>${ingLines(r).map(l => `<li>${esc(l)}</li>`).join("")}</ul>${r.steps.length ? `<h3>Method</h3><ol>${r.steps.map(st => `<li>${esc(scaleStep(st, f))}</li>`).join("")}</ol>` : ""}${r.note ? `<p class="nt">${esc(r.note)}</p>` : ""}</section>`;
+  }).join("");
+  const toc = list.map(r => `<li>${esc(r.name)}</li>`).join("");
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recipe book</title><style>
+body{font-family:Georgia,serif;color:#222;max-width:720px;margin:0 auto;padding:24px;line-height:1.5}
+.cover{text-align:center;padding:90px 0 40px;page-break-after:always}.cover h1{font-size:2.6rem;margin:0 0 8px}.cover p{color:#666}.cover ol{text-align:left;display:inline-block;margin-top:30px}
+.rp{page-break-before:always;padding-top:8px}.rp h2{font-size:1.9rem;margin:0}.by,.sv{margin:2px 0;color:#666}.rp img{width:100%;max-height:320px;object-fit:cover;border-radius:8px;margin:12px 0}
+h3{margin:18px 0 6px;font-size:1.05rem;text-transform:uppercase;letter-spacing:.06em}li{margin:3px 0}.nt{background:#f4f1ec;padding:8px 12px;border-radius:6px}
+@media print{body{padding:0}}</style></head><body><div class="cover"><h1>Recipe book</h1><p>${list.length} recipe${list.length === 1 ? "" : "s"}</p><ol>${toc}</ol></div>${rows}</body></html>`;
+}
+$("#rec-export").onclick = () => {
+  const p = $("#exp-panel"), n = selectedRecipes().length;
+  p.hidden = !p.hidden;
+  $("#exp-count").textContent = n ? `${n} recipe${n === 1 ? " is" : "s are"} switched on and will be included.` : "No recipes are switched on. Use the switches below to choose which to export.";
+};
+function doExport(kind) {
+  const list = selectedRecipes(); if (!list.length) { toast("Switch on at least one recipe first"); return; }
+  if (kind === "book") saveOut("recipe-book.html", "text/html", cookbookHTML(list));
+  else if (kind === "json") saveOut("meal-prep-recipes.json", "application/json", backupJSON(list));
+  else saveOut("recipes.txt", "text/plain", list.map(recipeAsText).join("\n\n----------------------------------------\n\n"));
+}
+$("#exp-book").onclick = () => doExport("book"); $("#exp-json").onclick = () => doExport("json"); $("#exp-txt").onclick = () => doExport("txt");
+$("#more-backup").onclick = () => { if (!RECIPES.length) { toast("No recipes to back up yet"); return; } saveOut("meal-prep-backup.json", "application/json", backupJSON(RECIPES)); };
+$("#more-restore").onchange = e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result); if (!d || d.app !== "meal-prep" || !Array.isArray(d.recipes)) throw 0;
+      let added = 0;
+      d.recipes.forEach(r => { if (r && r.name && Array.isArray(r.items) && !RECIPES.some(x => x.id === r.id)) { r.id = r.id || "r" + Date.now().toString(36) + added; r.steps = Array.isArray(r.steps) ? r.steps : []; r.serves = r.serves || 4; r.color = r.color || "var(" + COLORS[RECIPES.length % COLORS.length] + ")"; RECIPES.push(r); added++; } });
+      store.set("mp-recipes", RECIPES); renderRecipePills(); renderRecipe(); toast(added ? `Restored ${added} recipe${added === 1 ? "" : "s"}` : "Nothing new to add");
+    } catch (err) { toast("That doesn’t look like a Meal prep backup"); }
+  };
+  rd.readAsText(f);
+};
+$("#about-ver").textContent = "Meal prep, version " + APP_VERSION + ". Everything is stored on this device only.";
+
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t; try { localStorage.setItem("mp-theme", t); } catch (e) {}
+  document.querySelectorAll("#theme-seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.th === t));
+  const dark = t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? "#101A1C" : "#F1F5F2";
+}
+$("#theme-seg").onclick = e => { const b = e.target.closest("[data-th]"); if (b) applyTheme(b.dataset.th); };
+applyTheme(document.documentElement.dataset.theme || "light");
 
 /* ---------- Init ---------- */
 renderToggles(); renderControls(); renderShopping(); renderMisc(); dirty = false; updateSaveNote();
