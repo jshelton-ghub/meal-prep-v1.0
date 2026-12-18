@@ -318,6 +318,7 @@
       <label class="fld">Creator (optional)<input type="text" id="add-creator" autocomplete="off"></label>
       <label class="fld">Servings it is written for<input type="number" id="add-serves" min="1" max="99" inputmode="numeric"></label>
       <label class="fld">Link (optional)<input type="text" id="add-url" inputmode="url" autocomplete="off"></label>
+      <button class="btn primary" id="add-paste" type="button">Paste copied recipe</button>
       <label class="fld">Ingredients and method
         <textarea id="add-text" placeholder="## Fruit &amp; veg&#10;500 g spinach&#10;1 onion, diced&#10;## Dairy &amp; chilled&#10;300 g paneer&#10;## Method&#10;Blanch the spinach.&#10;Fry the onion."></textarea></label>
       <div class="adding">
@@ -844,6 +845,14 @@ function saveRecipe() {
 }
 function closeAdd(mode) { const wasEdit = !!editingId; editingId = null; pendingPhoto = undefined; showPhotoPrev(""); $("#add-title").textContent = "Recipe details"; $("#add-save").textContent = "Save recipe"; ["#add-name", "#add-creator", "#add-serves", "#add-url", "#add-text"].forEach(x => $(x).value = ""); $("#add-preview").innerHTML = ""; setRecMode(mode || (wasEdit ? "detail" : "list")); window.scrollTo(0, 0); }
 $("#add-cancel").onclick = () => closeAdd();
+$("#add-paste").onclick = async () => {
+  try {
+    const t = await navigator.clipboard.readText();
+    if (!t.trim()) { toast("Nothing copied yet"); return; }
+    ["#add-name", "#add-creator", "#add-serves", "#add-url"].forEach(x => $(x).value = "");
+    $("#add-text").value = t; previewRecipe(); toast("Pasted. Check it, then tap Save recipe");
+  } catch (e) { toast("Couldn’t read the clipboard. Paste into the box instead."); }
+};
 $("#add-read").onclick = previewRecipe;
 $("#add-save").onclick = saveRecipe;
 
