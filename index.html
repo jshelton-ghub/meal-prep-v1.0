@@ -198,6 +198,9 @@
   .exp .btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 8px 14px; text-align: left; }
   .exp .btn small { font-weight: 400; color: var(--muted); font-size: 0.78rem; }
   .morebox { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; background: var(--surface); }
+  .help details { border-bottom: 1px solid var(--line); padding: 6px 0; } .help details:last-child { border: 0; }
+  .help summary { font-weight: 600; min-height: 36px; display: flex; align-items: center; cursor: pointer; }
+  .help p { margin: 2px 0 8px; font-size: 0.92rem; color: var(--muted); }
   #theme-seg { display: flex; } #theme-seg button { flex: 1; }
   .morebox .btn { display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; }
   .photo-pick { display: flex; align-items: center; gap: 10px; }
@@ -322,6 +325,20 @@
         <button type="button" data-th="dark" aria-pressed="false">Dark</button>
         <button type="button" data-th="auto" aria-pressed="false">Match phone</button>
       </span>
+    </div>
+    <p class="sub" style="margin-top:22px">How to use Meal prep</p>
+    <div class="morebox help">
+      <details open><summary>Add it to your Home Screen</summary><p>Open the app’s web address in <b>Safari</b> on your iPhone, tap the <b>Share</b> button, then <b>Add to Home Screen</b> and <b>Add</b>. Always open it from that icon afterwards, so your recipes stay in one place.</p></details>
+      <details><summary>Add a recipe with Claude</summary><p>1. In any Claude chat, send a recipe link (or paste the recipe text). Claude replies with a block of text.<br>2. Tap Claude’s copy button on that block.<br>3. Here: <b>Recipes → + Add recipe → Paste copied recipe</b>.<br>4. Check it, then tap <b>Save recipe</b>.<br>If Claude hasn’t got the skill, copy it from the box below and paste it into the chat first. YouTube and Instagram recipes need the caption text pasted in.</p></details>
+      <details><summary>Shopping list</summary><p>Switch recipes on in <b>Recipes</b> and their ingredients join the <b>List</b>, grouped by aisle or by recipe. Tap items to tick them off. <b>Copy list</b> copies only what’s left to buy, ready to send. Use <b>Other items</b> for anything that isn’t in a recipe.</p></details>
+      <details><summary>Servings</summary><p>Open a recipe and use − / + to change servings. Ingredient amounts and the method scale, and the shopping list follows. Times and temperatures stay the same.</p></details>
+      <details><summary>Edit, photos and export</summary><p>Open a recipe and tap <b>Edit recipe</b> to change anything or add a photo. <b>Export…</b> on the Recipes page saves the switched-on recipes as a printable cookbook page, a backup file or plain text.</p></details>
+      <details><summary>Your data</summary><p>Recipes are stored only on this phone. Use <b>Back up all recipes</b> below now and then, and keep the file in Files or iCloud.</p></details>
+    </div>
+    <p class="sub" style="margin-top:22px">Claude skill</p>
+    <div class="morebox">
+      <button class="btn primary" id="more-skill" type="button">Copy the Claude skill</button>
+      <p class="hint">Paste it into a Claude chat once and Claude will turn any recipe link or text into the right format. If you’ve saved it as a skill in Claude, you don’t need this.</p>
     </div>
     <p class="sub" style="margin-top:22px">Back up and restore</p>
     <div class="morebox">
@@ -940,7 +957,7 @@ $("#rec-add").onclick = () => { closeAdd("form"); };
 $("#rec-back").onclick = () => setRecMode("list");
 
 /* ---------- Export, backup, restore ---------- */
-const APP_VERSION = "1.7";
+const APP_VERSION = "1.8";
 const slug = t => (t || "recipes").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "recipes";
 async function saveOut(filename, mime, text) {
   const blob = new Blob([text], { type: mime });
@@ -1022,6 +1039,11 @@ function doExport(kind) {
   else saveOut("recipes.txt", "text/plain", list.map(recipeAsText).join("\n\n----------------------------------------\n\n"));
 }
 $("#exp-book").onclick = () => doExport("book"); $("#exp-json").onclick = () => doExport("json"); $("#exp-txt").onclick = () => doExport("txt");
+const SKILL_TEXT = "---\nname: meal-prep-recipe-formatter\ndescription: Turn a recipe link or pasted recipe text into the Meal prep app's paste format. Use when the user pastes a recipe or shares a recipe link.\n---\n\nWhen the user pastes recipe text or shares a recipe URL, reply with ONE code block in the exact format below, ready to paste into the Meal prep app.\n\nSteps\n1. If given a URL, fetch it. If the site is blocked, search for the same recipe on mirror sites and say which sources were used. If nothing can be read, ask the user to paste the text. YouTube and Instagram pages usually can't be read: ask for the caption or description.\n2. Use ONLY what the recipe states. Never add ingredients, quantities or steps. If a quantity isn't given, leave it blank.\n3. Keep the original serving size and quantities as written (do not scale). If servings are not stated, leave Serves out.\n4. Condense the method into short steps, one per line, and say once that it is condensed.\n\nFormat\nName: <recipe name>\nCreator: <author or site, if stated>\nServes: <number>\nLink: <source URL, if any>\n## Fruit & veg\n<quantity> <ingredient>, <note>\n## Fish\n## Dairy & chilled\n## Bakery\n## Dry goods & tins\n## Jars, oils, sauces & spices\n## Method\n<step 1>\n<step 2>\n\nRules\n- Use only those aisle headings, and omit any that are empty.\n- One ingredient per line: quantity, name, then any note after a comma. Add (optional) at the end if the recipe marks it optional or only suggests it as a topping or serving idea.\n- Ingredients the user says they already have go under ## Already have (not added to the shopping list).\n- Anything that fits no aisle goes at the end with no heading.\n- Keep units as written and keep fractions like \u00bd.\n\nAfter the block: one or two lines on where the data came from and anything uncertain, and note that the aisle sorting is worth a glance.\n";
+$("#more-skill").onclick = async () => {
+  try { await navigator.clipboard.writeText(SKILL_TEXT); toast("Skill copied. Paste it into a Claude chat"); }
+  catch (e) { const t = document.createElement("textarea"); t.value = SKILL_TEXT; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); toast("Skill copied. Paste it into a Claude chat"); } catch (e2) { toast("Couldn’t copy"); } t.remove(); }
+};
 $("#more-backup").onclick = () => { if (!RECIPES.length) { toast("No recipes to back up yet"); return; } saveOut("meal-prep-backup.json", "application/json", backupJSON(RECIPES)); };
 $("#more-restore").onchange = e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
