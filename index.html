@@ -422,7 +422,7 @@ window.addEventListener("error", function (e) {
 /* Keep a pristine copy of this page so Save can write a new file with your list inside */
 const PAGE_SOURCE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 /* ---------- Data ---------- */
-const AISLES = ["Fruit & veg", "Fish", "Dairy & chilled", "Bakery", "Dry goods & tins", "Jars, oils, sauces & spices", "Not sorted into an aisle"];
+const AISLES = ["Fruit & veg", "Meat & fish", "Dairy & chilled", "Bakery", "Dry goods & tins", "Jars, oils, sauces & spices", "Not sorted into an aisle"];
 const COLORS = ["--c-chilli", "--c-palak", "--c-soup", "--c-nicoise", "--c-butterbean", "--c-linguine", "--c-salmon", "--c-veggie", "--c-shells", "--c-halloumi"];
 
 let RECIPES = [];
@@ -813,6 +813,7 @@ const UNITS = "kg|mg|g|ml|cl|dl|l|litres?|liters?|tbsp|tsp|cups?|oz|lb|pints?|pi
 function aisleFor(h) {
   const t = h.toLowerCase().replace(/\band\b/g, "&").replace(/\s+/g, " ").trim();
   if (/^(already have|not on (the )?(shopping )?list|already have \/ not on the list)/.test(t)) return null;
+  if (/^(meat|fish|poultry|meat & fish|fish & meat|meat & poultry)$/.test(t)) return 1;
   const i = AISLES.findIndex(a => a.toLowerCase() === t);
   return i >= 0 ? i : 6;
 }
@@ -975,7 +976,7 @@ $("#rec-add").onclick = () => { closeAdd("form"); };
 $("#rec-back").onclick = () => setRecMode("list");
 
 /* ---------- Export, backup, restore ---------- */
-const APP_VERSION = "2.0";
+const APP_VERSION = "2.1";
 const slug = t => (t || "recipes").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "recipes";
 async function saveOut(filename, mime, text) {
   const blob = new Blob([text], { type: mime });
@@ -1057,7 +1058,7 @@ function doExport(kind) {
   else saveOut("recipes.txt", "text/plain", list.map(recipeAsText).join("\n\n----------------------------------------\n\n"));
 }
 $("#exp-book").onclick = () => doExport("book"); $("#exp-json").onclick = () => doExport("json"); $("#exp-txt").onclick = () => doExport("txt");
-const SKILL_TEXT = "---\nname: forkful-recipe-formatter\ndescription: Turn a recipe link or pasted recipe text into the Forkful app's paste format. Use when the user pastes a recipe or shares a recipe link.\n---\n\nWhen the user pastes recipe text or shares a recipe URL, reply with ONE code block in the exact format below, ready to paste into the Forkful app.\n\nSteps\n1. If given a URL, fetch it. If the site is blocked, search for the same recipe on mirror sites and say which sources were used. If nothing can be read, ask the user to paste the text. YouTube and Instagram pages usually can't be read: ask for the caption or description.\n2. Use ONLY what the recipe states. Never add ingredients, quantities or steps. If a quantity isn't given, leave it blank.\n3. Keep the original serving size and quantities as written (do not scale). If servings are not stated, leave Serves out.\n- Time: give the recipe's stated total time. If only prep and cook (or resting) times are given, add them and say so. If no time is stated, leave Time out and do not estimate.\n4. Condense the method into short steps, one per line, and say once that it is condensed.\n\nFormat\nName: <recipe name>\nCreator: <author or site, if stated>\nServes: <number>\nTime: <total time, e.g. 1 hr 30 mins>\nLink: <source URL, if any>\n## Fruit & veg\n<quantity> <ingredient>, <note>\n## Fish\n## Dairy & chilled\n## Bakery\n## Dry goods & tins\n## Jars, oils, sauces & spices\n## Method\n<step 1>\n<step 2>\n\nRules\n- Use only those aisle headings, and omit any that are empty.\n- One ingredient per line: quantity, name, then any note after a comma. Add (optional) at the end if the recipe marks it optional or only suggests it as a topping or serving idea.\n- Ingredients the user says they already have go under ## Already have (not added to the shopping list).\n- Anything that fits no aisle goes at the end with no heading.\n- Keep units as written and keep fractions like \u00bd.\n\nAfter the block: one or two lines on where the data came from and anything uncertain, and note that the aisle sorting is worth a glance.\n";
+const SKILL_TEXT = "---\nname: forkful-recipe-formatter\ndescription: Turn a recipe link or pasted recipe text into the Forkful app's paste format. Use when the user pastes a recipe or shares a recipe link.\n---\n\nWhen the user pastes recipe text or shares a recipe URL, reply with ONE code block in the exact format below, ready to paste into the Forkful app.\n\nSteps\n1. If given a URL, fetch it. If the site is blocked, search for the same recipe on mirror sites and say which sources were used. If nothing can be read, ask the user to paste the text. YouTube and Instagram pages usually can't be read: ask for the caption or description.\n2. Use ONLY what the recipe states. Never add ingredients, quantities or steps. If a quantity isn't given, leave it blank.\n3. Keep the original serving size and quantities as written (do not scale). If servings are not stated, leave Serves out.\n- Time: give the recipe's stated total time. If only prep and cook (or resting) times are given, add them and say so. If no time is stated, leave Time out and do not estimate.\n4. Condense the method into short steps, one per line, and say once that it is condensed.\n\nFormat\nName: <recipe name>\nCreator: <author or site, if stated>\nServes: <number>\nTime: <total time, e.g. 1 hr 30 mins>\nLink: <source URL, if any>\n## Fruit & veg\n<quantity> <ingredient>, <note>\n## Meat & fish\n## Dairy & chilled\n## Bakery\n## Dry goods & tins\n## Jars, oils, sauces & spices\n## Method\n<step 1>\n<step 2>\n\nRules\n- Use only those aisle headings, and omit any that are empty.\n- One ingredient per line: quantity, name, then any note after a comma. Add (optional) at the end if the recipe marks it optional or only suggests it as a topping or serving idea.\n- Ingredients the user says they already have go under ## Already have (not added to the shopping list).\n- Anything that fits no aisle goes at the end with no heading.\n- Keep units as written and keep fractions like \u00bd.\n\nAfter the block: one or two lines on where the data came from and anything uncertain, and note that the aisle sorting is worth a glance.\n";
 $("#more-skill").onclick = async () => {
   try { await navigator.clipboard.writeText(SKILL_TEXT); toast("Skill copied. Paste it into a Claude chat"); }
   catch (e) { const t = document.createElement("textarea"); t.value = SKILL_TEXT; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); toast("Skill copied. Paste it into a Claude chat"); } catch (e2) { toast("Couldn’t copy"); } t.remove(); }
