@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Meal prep">
+<meta name="apple-mobile-web-app-title" content="Forkful">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#F1F5F2">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("mp-theme")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
-<title>Meal prep</title>
+<title>Forkful</title>
 <style>
   body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
   .hosted .savebar { display: none; }
@@ -326,7 +326,7 @@
         <button type="button" data-th="auto" aria-pressed="false">Match phone</button>
       </span>
     </div>
-    <p class="sub" style="margin-top:22px">How to use Meal prep</p>
+    <p class="sub" style="margin-top:22px">How to use Forkful</p>
     <div class="morebox help">
       <details open><summary>Add it to your Home Screen</summary><p>Open the app’s web address in <b>Safari</b> on your iPhone, tap the <b>Share</b> button, then <b>Add to Home Screen</b> and <b>Add</b>. Always open it from that icon afterwards, so your recipes stay in one place.</p></details>
       <details><summary>Add a recipe with Claude</summary><p>1. In any Claude chat, send a recipe link (or paste the recipe text). Claude replies with a block of text.<br>2. Tap Claude’s copy button on that block.<br>3. Here: <b>Recipes → + Add recipe → Paste copied recipe</b>.<br>4. Check it, then tap <b>Save recipe</b>.<br>If Claude hasn’t got the skill, copy it from the box below and paste it into the chat first. YouTube and Instagram recipes need the caption text pasted in.</p></details>
@@ -707,7 +707,7 @@ async function saveToFile() {
   const when = Date.now();
   let html;
   try { html = buildSavedHTML(when); } catch (e) { toast("Couldn’t build the file: " + e.message); return; }
-  const name = "meal-prep.html";
+  const name = "forkful.html";
   const done = (how) => {
     ls.set("mp-touched", String(when));
     dirty = false; savedAtThisVisit = new Date(when); updateSaveNote();
@@ -727,7 +727,7 @@ async function saveToFile() {
   /* Phones: open the share sheet so it can go to Files */
   try {
     if (window.matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: "Meal prep" });
+      await navigator.share({ files: [file], title: "Forkful" });
       return done("Saved");
     }
   } catch (e) {
@@ -957,7 +957,7 @@ $("#rec-add").onclick = () => { closeAdd("form"); };
 $("#rec-back").onclick = () => setRecMode("list");
 
 /* ---------- Export, backup, restore ---------- */
-const APP_VERSION = "1.8";
+const APP_VERSION = "1.9";
 const slug = t => (t || "recipes").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "recipes";
 async function saveOut(filename, mime, text) {
   const blob = new Blob([text], { type: mime });
@@ -970,7 +970,7 @@ async function saveOut(filename, mime, text) {
   toast("Saved " + filename);
 }
 const selectedRecipes = () => RECIPES.filter(r => state.included.has(r.id));
-function backupJSON(list) { return JSON.stringify({ app: "meal-prep", version: APP_VERSION, exported: new Date().toISOString(), recipes: list }); }
+function backupJSON(list) { return JSON.stringify({ app: "forkful", version: APP_VERSION, exported: new Date().toISOString(), recipes: list }); }
 function ingLines(r) { const f = factor(r); return r.items.map(i => { const q = scaleQ(i.q, f); return (q ? q + " " : "") + i.n + (i.note ? ", " + i.note : "") + (i.opt ? " (optional)" : ""); }); }
 function recipeAsText(r) {
   const f = factor(r), sv = servesOf(r);
@@ -1020,7 +1020,7 @@ ol li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;heigh
 @media (max-width:700px){.page,.rp{width:100%}.cols{grid-template-columns:1fr}.cover h1{font-size:40px}}
 </style></head><body>
 <div class="bar"><span>Your recipe book</span><button onclick="window.print()">Print / Save as PDF</button></div>
-<div class="page cover"><div><small>A collection of</small><h1>Recipes</h1><p>${list.length} favourite${list.length === 1 ? "" : "s"}</p></div>${cover}<small>Made with Meal prep</small></div>
+<div class="page cover"><div><small>A collection of</small><h1>Recipes</h1><p>${list.length} favourite${list.length === 1 ? "" : "s"}</p></div>${cover}<small>Made with Forkful</small></div>
 <div class="page tocp"><h2>Contents</h2><ul>${toc}</ul></div>
 ${rows}</body></html>`;
 }
@@ -1035,30 +1035,30 @@ function doExport(kind) {
   $("#exp-panel").hidden = true;
   const list = selectedRecipes(); if (!list.length) { toast("Switch on at least one recipe first"); return; }
   if (kind === "book") saveOut("recipe-book.html", "text/html", cookbookHTML(list));
-  else if (kind === "json") saveOut("meal-prep-recipes.json", "application/json", backupJSON(list));
+  else if (kind === "json") saveOut("forkful-recipes.json", "application/json", backupJSON(list));
   else saveOut("recipes.txt", "text/plain", list.map(recipeAsText).join("\n\n----------------------------------------\n\n"));
 }
 $("#exp-book").onclick = () => doExport("book"); $("#exp-json").onclick = () => doExport("json"); $("#exp-txt").onclick = () => doExport("txt");
-const SKILL_TEXT = "---\nname: meal-prep-recipe-formatter\ndescription: Turn a recipe link or pasted recipe text into the Meal prep app's paste format. Use when the user pastes a recipe or shares a recipe link.\n---\n\nWhen the user pastes recipe text or shares a recipe URL, reply with ONE code block in the exact format below, ready to paste into the Meal prep app.\n\nSteps\n1. If given a URL, fetch it. If the site is blocked, search for the same recipe on mirror sites and say which sources were used. If nothing can be read, ask the user to paste the text. YouTube and Instagram pages usually can't be read: ask for the caption or description.\n2. Use ONLY what the recipe states. Never add ingredients, quantities or steps. If a quantity isn't given, leave it blank.\n3. Keep the original serving size and quantities as written (do not scale). If servings are not stated, leave Serves out.\n4. Condense the method into short steps, one per line, and say once that it is condensed.\n\nFormat\nName: <recipe name>\nCreator: <author or site, if stated>\nServes: <number>\nLink: <source URL, if any>\n## Fruit & veg\n<quantity> <ingredient>, <note>\n## Fish\n## Dairy & chilled\n## Bakery\n## Dry goods & tins\n## Jars, oils, sauces & spices\n## Method\n<step 1>\n<step 2>\n\nRules\n- Use only those aisle headings, and omit any that are empty.\n- One ingredient per line: quantity, name, then any note after a comma. Add (optional) at the end if the recipe marks it optional or only suggests it as a topping or serving idea.\n- Ingredients the user says they already have go under ## Already have (not added to the shopping list).\n- Anything that fits no aisle goes at the end with no heading.\n- Keep units as written and keep fractions like \u00bd.\n\nAfter the block: one or two lines on where the data came from and anything uncertain, and note that the aisle sorting is worth a glance.\n";
+const SKILL_TEXT = "---\nname: forkful-recipe-formatter\ndescription: Turn a recipe link or pasted recipe text into the Forkful app's paste format. Use when the user pastes a recipe or shares a recipe link.\n---\n\nWhen the user pastes recipe text or shares a recipe URL, reply with ONE code block in the exact format below, ready to paste into the Forkful app.\n\nSteps\n1. If given a URL, fetch it. If the site is blocked, search for the same recipe on mirror sites and say which sources were used. If nothing can be read, ask the user to paste the text. YouTube and Instagram pages usually can't be read: ask for the caption or description.\n2. Use ONLY what the recipe states. Never add ingredients, quantities or steps. If a quantity isn't given, leave it blank.\n3. Keep the original serving size and quantities as written (do not scale). If servings are not stated, leave Serves out.\n4. Condense the method into short steps, one per line, and say once that it is condensed.\n\nFormat\nName: <recipe name>\nCreator: <author or site, if stated>\nServes: <number>\nLink: <source URL, if any>\n## Fruit & veg\n<quantity> <ingredient>, <note>\n## Fish\n## Dairy & chilled\n## Bakery\n## Dry goods & tins\n## Jars, oils, sauces & spices\n## Method\n<step 1>\n<step 2>\n\nRules\n- Use only those aisle headings, and omit any that are empty.\n- One ingredient per line: quantity, name, then any note after a comma. Add (optional) at the end if the recipe marks it optional or only suggests it as a topping or serving idea.\n- Ingredients the user says they already have go under ## Already have (not added to the shopping list).\n- Anything that fits no aisle goes at the end with no heading.\n- Keep units as written and keep fractions like \u00bd.\n\nAfter the block: one or two lines on where the data came from and anything uncertain, and note that the aisle sorting is worth a glance.\n";
 $("#more-skill").onclick = async () => {
   try { await navigator.clipboard.writeText(SKILL_TEXT); toast("Skill copied. Paste it into a Claude chat"); }
   catch (e) { const t = document.createElement("textarea"); t.value = SKILL_TEXT; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); toast("Skill copied. Paste it into a Claude chat"); } catch (e2) { toast("Couldn’t copy"); } t.remove(); }
 };
-$("#more-backup").onclick = () => { if (!RECIPES.length) { toast("No recipes to back up yet"); return; } saveOut("meal-prep-backup.json", "application/json", backupJSON(RECIPES)); };
+$("#more-backup").onclick = () => { if (!RECIPES.length) { toast("No recipes to back up yet"); return; } saveOut("forkful-backup.json", "application/json", backupJSON(RECIPES)); };
 $("#more-restore").onchange = e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   const rd = new FileReader();
   rd.onload = () => {
     try {
-      const d = JSON.parse(rd.result); if (!d || d.app !== "meal-prep" || !Array.isArray(d.recipes)) throw 0;
+      const d = JSON.parse(rd.result); if (!d || (d.app !== "forkful" && d.app !== "meal-prep") || !Array.isArray(d.recipes)) throw 0;
       let added = 0;
       d.recipes.forEach(r => { if (r && r.name && Array.isArray(r.items) && !RECIPES.some(x => x.id === r.id)) { r.id = r.id || "r" + Date.now().toString(36) + added; r.steps = Array.isArray(r.steps) ? r.steps : []; r.serves = r.serves || 4; r.color = r.color || "var(" + COLORS[RECIPES.length % COLORS.length] + ")"; RECIPES.push(r); added++; } });
       store.set("mp-recipes", RECIPES); renderRecipePills(); renderRecipe(); toast(added ? `Restored ${added} recipe${added === 1 ? "" : "s"}` : "Nothing new to add");
-    } catch (err) { toast("That doesn’t look like a Meal prep backup"); }
+    } catch (err) { toast("That doesn’t look like a Forkful backup"); }
   };
   rd.readAsText(f);
 };
-$("#about-ver").textContent = "Meal prep, version " + APP_VERSION + ". Everything is stored on this device only.";
+$("#about-ver").textContent = "Forkful, version " + APP_VERSION + ". Everything is stored on this device only.";
 
 function applyTheme(t) {
   document.documentElement.dataset.theme = t; try { localStorage.setItem("mp-theme", t); } catch (e) {}
