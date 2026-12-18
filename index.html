@@ -193,6 +193,8 @@
   .srow { display: flex; gap: 8px; margin: 0 0 10px; }
   .srow .search { flex: 1; min-width: 0; margin: 0; }
   #time-sel { flex: none; max-width: 42%; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.9rem; font-weight: 600; }
+  #rec-seg { margin: 0 0 4px; }
+  #rec-seg button { padding: 0 16px; }
   .rec-actions { display: flex; gap: 8px; margin: 10px 0 8px; }
   .rec-actions .btn { flex: 1; }
   .exp-wrap { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
@@ -296,7 +298,7 @@
     <p class="sub" id="progress" aria-live="polite"></p>
     <div class="bar"><div id="bar-fill"></div></div>
     <div class="controls">
-      <div class="chips" id="recipe-toggles" aria-label="Recipes on the list"></div>
+      <div class="chips" id="recipe-toggles" aria-label="Recipes on the list" hidden style="display:none"></div>
       <div class="row">
         <span class="seg" role="group" aria-label="Group list by">
           <button id="g-aisle" aria-pressed="true">By aisle</button>
@@ -357,7 +359,7 @@
 
   <section id="view-recipes" role="tabpanel" aria-labelledby="tab-recipes" hidden>
     <div id="rec-list-view">
-      <h1 class="vt">Recipes</h1><p class="sub" id="rec-sub"></p>
+      <h1 class="vt">Recipes</h1><span class="seg" id="rec-seg" role="group" aria-label="Show recipes"><button type="button" id="rf-all" aria-pressed="true"></button><button type="button" id="rf-sel" aria-pressed="false"></button></span>
       <div class="rec-actions">
         <button class="btn primary" id="rec-add" type="button">+ Add recipe</button>
         <button class="btn" id="rec-export" type="button">Export…</button>
@@ -749,12 +751,14 @@ async function saveToFile() {
 $("#save-file").onclick = saveToFile;
 
 /* ---------- Recipes ---------- */
-let recMax = 0;
+let recMax = 0, recSel = false;
 function renderRecipePills() {
   const box = $("#rec-cards"), q = ($("#rec-search").value || "").toLowerCase().trim();
-  const list = RECIPES.filter(r => (!recMax || (r.time && r.time <= recMax)) && (!q || (r.name + " " + (r.creator || "") + " " + (r.source || "")).toLowerCase().indexOf(q) >= 0)).sort((x, y) => x.name.localeCompare(y.name, undefined, { sensitivity: "base" }));
-  $("#rec-sub").textContent = RECIPES.length ? `${RECIPES.length} saved · ${RECIPES.filter(r => state.included.has(r.id)).length} on the list` : "";
-  if (!list.length) { box.innerHTML = `<div class="empty">${RECIPES.length ? (recMax ? "No recipes with a time that short. Recipes without a time are hidden while a time filter is on." : "No recipes match.") : "No recipes yet. Tap + Add recipe above to paste one in."}</div>`; return; }
+  const list = RECIPES.filter(r => (!recSel || state.included.has(r.id)) && (!recMax || (r.time && r.time <= recMax)) && (!q || (r.name + " " + (r.creator || "") + " " + (r.source || "")).toLowerCase().indexOf(q) >= 0)).sort((x, y) => x.name.localeCompare(y.name, undefined, { sensitivity: "base" }));
+  const nSel = RECIPES.filter(r => state.included.has(r.id)).length;
+  $("#rf-all").textContent = `All ${RECIPES.length}`; $("#rf-sel").textContent = `Selected ${nSel}`;
+  $("#rf-all").setAttribute("aria-pressed", !recSel); $("#rf-sel").setAttribute("aria-pressed", recSel);
+  if (!list.length) { box.innerHTML = `<div class="empty">${RECIPES.length ? (recSel && !recMax && !q ? "No recipes are switched on. Tap All to choose some." : recMax ? "No recipes with a time that short. Recipes without a time are hidden while a time filter is on." : "No recipes match.") : "No recipes yet. Tap + Add recipe above to paste one in."}</div>`; return; }
   box.innerHTML = list.map(r => `<div class="rcard"><button type="button" class="rcard-main" data-open="${r.id}">${r.photo && r.photo.indexOf("data:image/") === 0 ? `<img class="rthumb" src="${r.photo}" alt="">` : `<span class="rthumb ph" style="--rc:${r.color}"></span>`}<span class="rtxt"><b>${esc(r.name)}</b><span>${esc([r.creator || r.source || "", fmtTime(r.time)].filter(Boolean).join(" · "))}</span></span></button><button type="button" class="sw" role="switch" aria-checked="${state.included.has(r.id)}" aria-label="Include ${esc(r.name)} on the shopping list" data-sw="${r.id}"></button></div>`).join("");
 }
 $("#rec-cards").addEventListener("click", e => {
@@ -763,6 +767,8 @@ $("#rec-cards").addEventListener("click", e => {
   if (w) { const id = w.dataset.sw; state.included.has(id) ? state.included.delete(id) : state.included.add(id); store.set("mp-included-v2", [...state.included]); renderToggles(); renderShopping(); renderRecipePills(); }
 });
 $("#rec-search").oninput = renderRecipePills;
+$("#rf-all").onclick = () => { recSel = false; renderRecipePills(); };
+$("#rf-sel").onclick = () => { recSel = true; renderRecipePills(); };
 $("#time-sel").onchange = e => { recMax = +e.target.value; renderRecipePills(); };
 function renderRecipe() {
   const el = $("#recipe");
@@ -976,7 +982,7 @@ $("#rec-add").onclick = () => { closeAdd("form"); };
 $("#rec-back").onclick = () => setRecMode("list");
 
 /* ---------- Export, backup, restore ---------- */
-const APP_VERSION = "2.1";
+const APP_VERSION = "2.3";
 const slug = t => (t || "recipes").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "recipes";
 async function saveOut(filename, mime, text) {
   const blob = new Blob([text], { type: mime });
@@ -1072,7 +1078,7 @@ $("#more-restore").onchange = e => {
       const d = JSON.parse(rd.result); if (!d || (d.app !== "forkful" && d.app !== "meal-prep") || !Array.isArray(d.recipes)) throw 0;
       let added = 0;
       d.recipes.forEach(r => { if (r && r.name && Array.isArray(r.items) && !RECIPES.some(x => x.id === r.id)) { r.id = r.id || "r" + Date.now().toString(36) + added; r.steps = Array.isArray(r.steps) ? r.steps : []; r.serves = r.serves || 4; r.color = r.color || "var(" + COLORS[RECIPES.length % COLORS.length] + ")"; RECIPES.push(r); added++; } });
-      store.set("mp-recipes", RECIPES); renderRecipePills(); renderRecipe(); toast(added ? `Restored ${added} recipe${added === 1 ? "" : "s"}` : "Nothing new to add");
+      store.set("mp-recipes", RECIPES); rebuildItems(); renderRecipePills(); renderRecipe(); renderToggles(); renderShopping(); toast(added ? `Restored ${added} recipe${added === 1 ? "" : "s"}` : "Nothing new to add");
     } catch (err) { toast("That doesn’t look like a Forkful backup"); }
   };
   rd.readAsText(f);
