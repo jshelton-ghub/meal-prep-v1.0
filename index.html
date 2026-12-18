@@ -190,12 +190,13 @@
   .recipe-pills { margin-top: 14px; }
   .foot { margin-top: 36px; font-size: 0.85rem; color: var(--muted); max-width: 62ch; }
 
-  .srow { display: flex; gap: 8px; margin: 0 0 10px; }
+  .srow { display: flex; gap: 8px; margin: 0 0 12px; }
   .srow .search { flex: 1; min-width: 0; margin: 0; }
   #time-sel { flex: none; max-width: 42%; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.9rem; font-weight: 600; }
-  #rec-seg { margin: 0 0 4px; }
+  .toprow { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 10px 0 12px; }
+  .toprow .btn { min-height: 42px; padding: 0 14px; }
   #rec-seg button { padding: 0 16px; }
-  .rec-actions { display: flex; gap: 8px; margin: 10px 0 8px; }
+  .rec-actions { display: flex; gap: 8px; margin: 0 0 10px; }
   .rec-actions .btn { flex: 1; }
   .exp-wrap { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
   .exp-wrap[hidden] { display: none; }
@@ -219,6 +220,22 @@
     font-size: 0.9rem; opacity: 0; pointer-events: none; transition: opacity .2s;
   }
   .toast.show { opacity: 1; }
+  /* Touch and readability polish */
+  button, a, label, select, summary, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .fld input, .fld textarea, .fld select, .search, #time-sel, .adding input, .adding select, .add-form input, #add-text, #ai-text { font-size: 16px; }
+  .toprow .btn, .exp .btn { min-height: 44px; }
+  .sw::before { content: ""; position: absolute; inset: -8px -4px; }
+  .for { display: flex; align-items: flex-start; gap: 6px; text-align: left; font-size: 0.82rem; line-height: 1.3; padding-top: 4px; padding-bottom: 4px; }
+  .for .dot { flex: none; margin-top: 0.4em; }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+  .for { min-height: 44px; }
+  .help summary { min-height: 44px; }
+  .src a { display: inline-block; padding: 12px 0; }
+  .chk input { width: 22px; height: 22px; }
+  .btn:active, .tab:active, .sw:active { opacity: .75; }
+  .toast { max-width: calc(100vw - 32px); text-align: center; }
+
   @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 
   @media print {
@@ -247,7 +264,7 @@
   .btn { min-height: 44px; border-radius: 10px; padding: 0 16px; font-weight: 600; border: 1.5px solid var(--ink); background: var(--surface); }
   .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
   .seg { border-radius: 10px; }
-  .seg button { min-height: 40px; }
+  .seg button { min-height: 44px; }
   .list { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
   .aisle h2 { font-family: var(--body); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 2px 6px; }
   .share { border: 1px solid var(--line); border-radius: 12px; }
@@ -328,7 +345,7 @@
       <span class="seg" role="group" aria-label="Appearance" id="theme-seg">
         <button type="button" data-th="light" aria-pressed="true">Light</button>
         <button type="button" data-th="dark" aria-pressed="false">Dark</button>
-        <button type="button" data-th="auto" aria-pressed="false">Match phone</button>
+        <button type="button" data-th="auto" aria-pressed="false">Auto</button>
       </span>
     </div>
     <p class="sub" style="margin-top:22px">How to use Forkful</p>
@@ -337,13 +354,18 @@
       <details><summary>Add a recipe with Claude</summary><p>1. In any Claude chat, send a recipe link (or paste the recipe text). Claude replies with a block of text.<br>2. Tap Claude’s copy button on that block.<br>3. Here: <b>Recipes → + Add recipe → Paste copied recipe</b>.<br>4. Check it, then tap <b>Save recipe</b>.<br>If Claude hasn’t got the skill, copy it from the box below and paste it into the chat first. YouTube and Instagram recipes need the caption text pasted in.</p></details>
       <details><summary>Shopping list</summary><p>Switch recipes on in <b>Recipes</b> and their ingredients join the <b>List</b>, grouped by aisle or by recipe. Tap items to tick them off. <b>Copy list</b> copies only what’s left to buy, ready to send. Use <b>Other items</b> for anything that isn’t in a recipe.</p></details>
       <details><summary>Servings</summary><p>Open a recipe and use − / + to change servings. Ingredient amounts and the method scale, and the shopping list follows. Times and temperatures stay the same.</p></details>
-      <details><summary>Edit, photos and export</summary><p>Open a recipe and tap <b>Edit recipe</b> to change anything or add a photo. <b>Export…</b> on the Recipes page saves the switched-on recipes as a printable cookbook page, a backup file or plain text.</p></details>
+      <details><summary>Edit, photos and export</summary><p>Open a recipe and tap <b>Edit recipe</b> to change anything or add a photo. <b>More → Export selected recipes</b> saves the switched-on recipes as a printable cookbook page, a backup file or plain text.</p></details>
       <details><summary>Your data</summary><p>Recipes are stored only on this phone. Use <b>Back up all recipes</b> below now and then, and keep the file in Files or iCloud.</p></details>
     </div>
     <p class="sub" style="margin-top:22px">Claude skill</p>
     <div class="morebox">
       <button class="btn primary" id="more-skill" type="button">Copy the Claude skill</button>
       <p class="hint">Paste it into a Claude chat once and Claude will turn any recipe link or text into the right format. If you’ve saved it as a skill in Claude, you don’t need this.</p>
+    </div>
+    <p class="sub" style="margin-top:22px">Export recipes</p>
+    <div class="morebox">
+      <button class="btn primary" id="more-export" type="button">Export selected recipes…</button>
+      <p class="hint">Exports the recipes switched on in Recipes as a printable cookbook page, a backup file or plain text.</p>
     </div>
     <p class="sub" style="margin-top:22px">Back up and restore</p>
     <div class="morebox">
@@ -359,19 +381,7 @@
 
   <section id="view-recipes" role="tabpanel" aria-labelledby="tab-recipes" hidden>
     <div id="rec-list-view">
-      <h1 class="vt">Recipes</h1><span class="seg" id="rec-seg" role="group" aria-label="Show recipes"><button type="button" id="rf-all" aria-pressed="true"></button><button type="button" id="rf-sel" aria-pressed="false"></button></span>
-      <div class="rec-actions">
-        <button class="btn primary" id="rec-add" type="button">+ Add recipe</button>
-        <button class="btn" id="rec-export" type="button">Export…</button>
-      </div>
-      <div class="exp-wrap" id="exp-panel" hidden><div class="exp" role="dialog" aria-label="Export recipes">
-        <b>Export the recipes switched on</b>
-        <p class="hint" id="exp-count"></p>
-        <button class="btn" id="exp-book" type="button"><span>Cookbook page</span><small>Photos included. Open it, then Share → Print → save as PDF</small></button>
-        <button class="btn" id="exp-json" type="button"><span>Backup file (.json)</span><small>Photos included. Can be restored into the app</small></button>
-        <button class="btn" id="exp-txt" type="button"><span>Plain text (.txt)</span><small>No photos</small></button>
-        <button class="btn" id="exp-close" type="button" style="align-items:center">Cancel</button></div>
-      </div>
+      <h1 class="vt">Recipes</h1><div class="toprow"><span class="seg" id="rec-seg" role="group" aria-label="Show recipes"><button type="button" id="rf-all" aria-pressed="true"></button><button type="button" id="rf-sel" aria-pressed="false"></button></span><button class="btn primary" id="rec-add" type="button">+ Add recipe</button></div>
       <div class="srow">
       <input type="search" id="rec-search" class="search" placeholder="Search recipes" aria-label="Search recipes">
       <select id="time-sel" aria-label="Filter by total time"><option value="0">Any time</option><option value="30">30 min or less</option><option value="60">1 h or less</option><option value="120">2 h or less</option></select></div>
@@ -394,7 +404,7 @@
       <label class="fld">Creator (optional)<input type="text" id="add-creator" autocomplete="off"></label>
       <label class="fld">Total time (optional)<input type="text" id="add-time" placeholder="e.g. 1 h 30 min" autocomplete="off"></label>
       <label class="fld">Servings it is written for<input type="number" id="add-serves" min="1" max="99" inputmode="numeric"></label>
-      <label class="fld">Link (optional)<input type="text" id="add-url" inputmode="url" autocomplete="off"></label>
+      <label class="fld">Link (optional)<input type="text" id="add-url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
       <button class="btn primary" id="add-paste" type="button">Paste copied recipe</button>
       <label class="fld">Ingredients and method
         <textarea id="add-text" placeholder="## Fruit &amp; veg&#10;500 g spinach&#10;1 onion, diced&#10;## Dairy &amp; chilled&#10;300 g paneer&#10;## Method&#10;Blanch the spinach.&#10;Fry the onion."></textarea></label>
@@ -409,6 +419,14 @@
     </div>
   </section>
 </div>
+      <div class="exp-wrap" id="exp-panel" hidden><div class="exp" role="dialog" aria-label="Export recipes">
+        <b>Export the recipes switched on</b>
+        <p class="hint" id="exp-count"></p>
+        <button class="btn" id="exp-book" type="button"><span>Cookbook page</span><small>Photos included. Open it, then Share → Print → save as PDF</small></button>
+        <button class="btn" id="exp-json" type="button"><span>Backup file (.json)</span><small>Photos included. Can be restored into the app</small></button>
+        <button class="btn" id="exp-txt" type="button"><span>Plain text (.txt)</span><small>No photos</small></button>
+        <button class="btn" id="exp-close" type="button" style="align-items:center">Cancel</button></div>
+      </div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -838,7 +856,7 @@ function parseDuration(v) {
   if (bare) m += parseInt(bare[1], 10);
   return Math.round(m) || null;
 }
-function fmtTime(m) { if (!m) return ""; const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h} h ${r} min` : `${h} h`) : `${r} min`; }
+function fmtTime(m) { if (!m) return ""; const h = Math.floor(m / 60), r = m % 60, N = "\u00a0"; return h ? (r ? `${h}${N}h${N}${r}${N}min` : `${h}${N}h`) : `${r}${N}min`; }
 function parseRecipeText(text) {
   const out = { name: "", creator: "", serves: null, time: null, url: "", note: "", items: [], steps: [], warn: [] };
   let sec = { kind: "items", a: 6 }, started = false;
@@ -982,7 +1000,7 @@ $("#rec-add").onclick = () => { closeAdd("form"); };
 $("#rec-back").onclick = () => setRecMode("list");
 
 /* ---------- Export, backup, restore ---------- */
-const APP_VERSION = "2.3";
+const APP_VERSION = "2.7";
 const slug = t => (t || "recipes").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "recipes";
 async function saveOut(filename, mime, text) {
   const blob = new Blob([text], { type: mime });
@@ -1049,7 +1067,7 @@ ol li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;heigh
 <div class="page tocp"><h2>Contents</h2><ul>${toc}</ul></div>
 ${rows}</body></html>`;
 }
-$("#rec-export").onclick = () => {
+$("#more-export").onclick = () => {
   const p = $("#exp-panel"), n = selectedRecipes().length;
   p.hidden = false;
   $("#exp-count").textContent = n ? `${n} recipe${n === 1 ? " is" : "s are"} switched on and will be included.` : "No recipes are switched on. Use the switches below to choose which to export.";
