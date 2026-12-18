@@ -728,7 +728,7 @@ $("#save-file").onclick = saveToFile;
 /* ---------- Recipes ---------- */
 function renderRecipePills() {
   const box = $("#rec-cards"), q = ($("#rec-search").value || "").toLowerCase().trim();
-  const list = RECIPES.filter(r => !q || (r.name + " " + (r.creator || "") + " " + (r.source || "")).toLowerCase().indexOf(q) >= 0);
+  const list = RECIPES.filter(r => !q || (r.name + " " + (r.creator || "") + " " + (r.source || "")).toLowerCase().indexOf(q) >= 0).sort((x, y) => x.name.localeCompare(y.name, undefined, { sensitivity: "base" }));
   $("#rec-sub").textContent = RECIPES.length ? `${RECIPES.length} saved · ${RECIPES.filter(r => state.included.has(r.id)).length} on the list` : "";
   if (!list.length) { box.innerHTML = `<div class="empty">${RECIPES.length ? "No recipes match." : "No recipes yet. Tap + Add recipe above to paste one in."}</div>`; return; }
   box.innerHTML = list.map(r => `<div class="rcard"><button type="button" class="rcard-main" data-open="${r.id}">${r.photo && r.photo.indexOf("data:image/") === 0 ? `<img class="rthumb" src="${r.photo}" alt="">` : `<span class="rthumb ph" style="--rc:${r.color}"></span>`}<span class="rtxt"><b>${esc(r.name)}</b><span>${esc(r.creator || r.source || "")}</span></span></button><button type="button" class="sw" role="switch" aria-checked="${state.included.has(r.id)}" aria-label="Include ${esc(r.name)} on the shopping list" data-sw="${r.id}"></button></div>`).join("");
@@ -940,7 +940,7 @@ $("#rec-add").onclick = () => { closeAdd("form"); };
 $("#rec-back").onclick = () => setRecMode("list");
 
 /* ---------- Export, backup, restore ---------- */
-const APP_VERSION = "1.6";
+const APP_VERSION = "1.7";
 const slug = t => (t || "recipes").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "recipes";
 async function saveOut(filename, mime, text) {
   const blob = new Blob([text], { type: mime });
