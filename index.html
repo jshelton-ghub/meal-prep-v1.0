@@ -203,50 +203,87 @@
     .tabs, .controls .btn, .controls .pill, .controls .seg, .toast { display: none; }
     body { background: #fff; color: #000; }
   }
+  /* ---- Phone-app look (matches the wireframe) ---- */
+  :root { --bg: #F4F4F1; --line: #C9CDD1; --ink: #1F2328; --muted: #555B61; --accent: #1D6B52; --accent-ink: #FFFFFF; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #101A1C; --line: #34444A; --ink: #E7EEEB; --muted: #A5B4B7; --accent: #6FD0A8; --accent-ink: #0B2A1F; } }
+  .wrap { max-width: 520px; padding: 12px 16px 110px; }
+  header { margin: 0; }
+  .savebar { margin: 0 0 6px; }
+  .vt { font-family: var(--body); font-size: 30px; line-height: 1.1; letter-spacing: -0.01em; margin: 8px 0 2px; }
+  .sub { margin: 0 0 10px; color: var(--muted); font-size: 14px; min-height: 1em; }
+  .bar { height: 8px; background: var(--line); border-radius: 4px; margin: 0 0 14px; overflow: hidden; }
+  #bar-fill { height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width .2s; }
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; gap: 0; border: 0; border-top: 1px solid var(--line); background: var(--surface); z-index: 10; padding-bottom: env(safe-area-inset-bottom); }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0 12px; margin: 0; border: 0; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .tab::before { content: ""; width: 24px; height: 24px; border: 2px solid currentColor; border-radius: 12px; box-sizing: border-box; }
+  .tab[aria-selected="true"] { color: var(--accent); font-weight: 700; border: 0; }
+  .tab[aria-selected="true"]::before { border-radius: 6px; }
+  .pill { min-height: 40px; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--line); }
+  .pill[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .pill[aria-pressed="false"] { opacity: 1; }
+  .btn { min-height: 44px; border-radius: 10px; padding: 0 16px; font-weight: 600; border: 1.5px solid var(--ink); background: var(--surface); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .seg { border-radius: 10px; }
+  .seg button { min-height: 40px; }
+  .list { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .aisle h2 { font-family: var(--body); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 2px 6px; }
+  .share { border: 1px solid var(--line); border-radius: 12px; }
+  #add-title { font-size: 1.5rem; }
+  .recipe { border-radius: 12px; }
+  .search { width: 100%; min-height: 44px; font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); margin: 0 0 12px; }
+  .back { background: none; border: 0; color: var(--accent); font-weight: 600; padding: 8px 0; margin-bottom: 4px; min-height: 44px; }
+  .rcard { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; }
+  .rcard-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 0; text-align: left; }
+  .rthumb { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex: none; background: var(--line); }
+  .rthumb.ph { border-left: 6px solid var(--rc); }
+  .rtxt { display: flex; flex-direction: column; min-width: 0; }
+  .rtxt b { font-size: 16px; }
+  .rtxt span { font-size: 13px; color: var(--muted); }
+  .sw { width: 50px; height: 30px; border-radius: 15px; border: 0; background: var(--line); position: relative; flex: none; padding: 0; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 12px; background: #fff; transition: left .15s; }
+  .sw[aria-checked="true"] { background: var(--accent); }
+  .sw[aria-checked="true"]::after { left: 23px; }
+  @media (prefers-reduced-motion: reduce) { .sw::after, #bar-fill { transition: none; } }
+  .controls { gap: 8px; margin-bottom: 12px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips .pill { flex: none; white-space: nowrap; }
+  .actions { flex-wrap: nowrap; }
+  .actions .btn { padding: 0 12px; flex: none; }
+  .actions .btn:first-child { flex: 1; }
+  .toast { bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 20; }
 </style>
 </head>
 <body>
 <noscript><p style="padding:16px;font-family:sans-serif">This page needs JavaScript. Open the file in Safari or Chrome rather than a quick-look preview.</p></noscript>
 <div class="wrap">
   <header>
-    <h1>Meal prep</h1>
-    <p>Your meals, one shopping list. Every line says which recipe it’s for.</p>
-    <div class="savebar">
+        <div class="savebar">
       <button class="btn primary" id="save-file" type="button">Save</button>
       <span class="note" id="save-note" aria-live="polite"></span>
     </div>
   </header>
 
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="tab-shop" aria-selected="true" aria-controls="view-shop">Shopping list</button>
+    <button class="tab" role="tab" id="tab-shop" aria-selected="true" aria-controls="view-shop">List</button>
     <button class="tab" role="tab" id="tab-recipes" aria-selected="false" aria-controls="view-recipes">Recipes</button>
+    <button class="tab" role="tab" id="tab-add" aria-selected="false" aria-controls="view-recipes">Add</button>
   </div>
 
   <section id="view-shop" role="tabpanel" aria-labelledby="tab-shop">
+    <h1 class="vt">Shopping list</h1>
+    <p class="sub" id="progress" aria-live="polite"></p>
+    <div class="bar"><div id="bar-fill"></div></div>
     <div class="controls">
-      <div class="row" id="recipe-toggles"><span class="label">Prepping:</span></div>
+      <div class="chips" id="recipe-toggles" aria-label="Recipes on the list"></div>
       <div class="row">
-        <span class="label">Group by</span>
         <span class="seg" role="group" aria-label="Group list by">
-          <button id="g-aisle" aria-pressed="true">Aisle</button>
-          <button id="g-recipe" aria-pressed="false">Recipe</button>
+          <button id="g-aisle" aria-pressed="true">By aisle</button>
+          <button id="g-recipe" aria-pressed="false">By recipe</button>
         </span>
-        <button class="pill" id="opt-toggle" aria-pressed="true">Show optional toppings</button>
       </div>
-      <div class="row">
+      <div class="row actions">
         <button class="btn primary" id="copy">Copy list</button>
-        <button class="btn" id="share-open">Send unticked</button>
-        <button class="btn" id="clear">Untick all</button>
-        <span class="progress" id="progress" aria-live="polite"></span>
-      </div>
-    </div>
-    <div class="share" id="share" hidden>
-      <div class="share-head"><b>Unticked items</b><button class="btn" id="share-close" type="button">Close</button></div>
-      <label class="share-opt"><input type="checkbox" id="share-recipes"> Include recipe names</label>
-      <textarea id="share-text" aria-label="Unticked items, ready to send"></textarea>
-      <div class="row">
-        <button class="btn primary" id="share-copy" type="button">Copy</button>
-        <button class="btn" id="share-native" type="button" hidden>Share…</button>
       </div>
     </div>
     <div id="shopping"></div>
@@ -262,7 +299,15 @@
   </section>
 
   <section id="view-recipes" role="tabpanel" aria-labelledby="tab-recipes" hidden>
-    <div class="row"><button class="btn primary" id="add-open" type="button">Add recipe</button></div>
+    <div id="rec-list-view">
+      <h1 class="vt">Recipes</h1><p class="sub" id="rec-sub"></p>
+      <input type="search" id="rec-search" class="search" placeholder="Search recipes" aria-label="Search recipes">
+      <div id="rec-cards"></div>
+    </div>
+    <div id="rec-detail-view" hidden>
+      <button type="button" class="back" id="rec-back">‹ Recipes</button>
+      <article class="recipe" id="recipe"></article>
+    </div>
     <div class="share" id="add-panel" hidden>
       <div class="share-head"><b id="add-title">Recipe details</b></div>
       <label class="fld">Name<input type="text" id="add-name" autocomplete="off"></label>
@@ -284,8 +329,6 @@
       <div id="add-preview" aria-live="polite"></div>
       <div class="row"><button class="btn primary" id="add-save" type="button">Save recipe</button><button class="btn" id="add-read" type="button">Check it</button><button class="btn" id="add-cancel" type="button">Cancel</button></div>
     </div>
-    <div class="row recipe-pills" id="recipe-pills"></div>
-    <article class="recipe" id="recipe"></article>
   </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -354,7 +397,7 @@ const state = {
   checked: new Set(store.get("mp-checked", [])),
   included: new Set(store.get("mp-included-v2", [])),
   group: store.get("mp-group", "aisle"),
-  showOpt: store.get("mp-opt", true),
+  showOpt: true,
   recipe: store.get("mp-recipe", null),
   misc: store.get("mp-misc", []),
   servings: store.get("mp-servings", {})
@@ -386,14 +429,15 @@ function fmtNum(x) {
   const fs = f === 0.25 ? "¼" : f === 0.5 ? "½" : f === 0.75 ? "¾" : "";
   return (w ? String(w) : "") + fs;
 }
-function scaleNums(text, f) {
-  return text.replace(new RegExp(NUM, "g"), m => { const v = parseNum(m); return v === null ? m : fmtNum(v * f); });
+function scaleNums(text, f, whole) {
+  return text.replace(new RegExp(NUM, "g"), m => { const v = parseNum(m); return v === null ? m : whole ? String(Math.max(1, Math.ceil(v * f - 1e-9))) : fmtNum(v * f); });
 }
 function scaleQ(q, f) {
   if (!q || f === 1) return q;
   const m = q.match(new RegExp("^(" + NUM + ")(\\s*[x×]\\s*.*)$"));
-  if (m) return scaleNums(m[1], f) + m[2];
-  return scaleNums(q, f);
+  if (m) return scaleNums(m[1], f, true) + m[2];
+  /* things you count (onions, cloves) round up to whole ones; weights and spoons keep fractions */
+  return scaleNums(q, f, !new RegExp("(?:^|\\s)(?:" + SUNITS + ")(?![A-Za-z])", "i").test(q));
 }
 function scaleStep(text, f) {
   if (f === 1) return text;
@@ -442,7 +486,9 @@ function updateProgress() {
   const items = visibleItems();
   const done = items.filter(i => state.checked.has(i.id)).length
     + state.misc.filter(m => state.checked.has("misc-" + m.id)).length;
-  $("#progress").textContent = `${done} of ${items.length + state.misc.length} ticked`;
+  const total = items.length + state.misc.length;
+  $("#progress").textContent = `${done} of ${total} ticked`;
+  $("#bar-fill").style.width = (total ? Math.round(done / total * 100) : 0) + "%";
 }
 
 /* ---------- Other items ---------- */
@@ -507,7 +553,6 @@ function renderToggles() {
 function renderControls() {
   $("#g-aisle").setAttribute("aria-pressed", state.group === "aisle");
   $("#g-recipe").setAttribute("aria-pressed", state.group === "recipe");
-  $("#opt-toggle").setAttribute("aria-pressed", state.showOpt);
 }
 
 $("#shopping").addEventListener("change", e => {
@@ -524,59 +569,31 @@ $("#shopping").addEventListener("click", e => {
 });
 $("#g-aisle").onclick = () => { state.group = "aisle"; store.set("mp-group", "aisle"); renderControls(); renderShopping(); };
 $("#g-recipe").onclick = () => { state.group = "recipe"; store.set("mp-group", "recipe"); renderControls(); renderShopping(); };
-$("#opt-toggle").onclick = () => { state.showOpt = !state.showOpt; store.set("mp-opt", state.showOpt); renderControls(); renderShopping(); };
-$("#clear").onclick = () => { state.checked.clear(); store.set("mp-checked", []); renderShopping(); renderMisc(); toast("All unticked"); };
-$("#copy").onclick = () => {
-  const items = visibleItems();
-  let out = "SHOPPING LIST\n";
-  const line = i => `[${state.checked.has(i.id) ? "x" : " "}] ${itemText(i)} (for the ${byId(i.rid).name} recipe)`;
-  if (state.group === "aisle") {
-    AISLES.forEach((name, idx) => { const g = items.filter(i => i.a === idx); if (g.length) out += `\n${name}\n` + g.map(line).join("\n") + "\n"; });
-  } else {
-    RECIPES.forEach(r => { const g = items.filter(i => i.rid === r.id); if (g.length) out += `\n${r.name}\n` + g.map(line).join("\n") + "\n"; });
-  }
-  if (state.misc.length) out += `\nOther items\n` + state.misc.map(m => `[${state.checked.has("misc-" + m.id) ? "x" : " "}] ${m.text}`).join("\n") + "\n";
-  const done = () => toast("List copied");
-  const fallback = () => {
-    const ta = document.createElement("textarea"); ta.value = out; ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); done(); } catch (e) { toast("Couldn’t copy. Select the list manually."); }
-    ta.remove();
-  };
-  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(out).then(done, fallback); else fallback();
-};
 
 
-/* ---------- Send unticked ---------- */
+/* ---------- Copy list (unticked items only) ---------- */
 function buildShare() {
-  const withR = $("#share-recipes").checked;
   const left = visibleItems().filter(i => !state.checked.has(i.id));
   let out = "";
   AISLES.forEach((name, idx) => {
     const g = left.filter(i => i.a === idx);
-    if (g.length) out += `\n${name}\n` + g.map(i => `- ${itemText(i)}${withR ? ` (for the ${byId(i.rid).name} recipe)` : ""}`).join("\n") + "\n";
+    if (g.length) out += `\n${name}\n` + g.map(i => `- ${itemText(i)}`).join("\n") + "\n";
   });
   const m = state.misc.filter(x => !state.checked.has("misc-" + x.id));
   if (m.length) out += `\nOther\n` + m.map(x => `- ${x.text}`).join("\n") + "\n";
   return out.trim() ? "Shopping list\n" + out.replace(/\s+$/, "") : "Nothing left to buy: everything is ticked.";
 }
-function refreshShare() { $("#share-text").value = buildShare(); }
-function copyText(text) {
-  const done = () => toast("Copied");
+$("#copy").onclick = () => {
+  const out = buildShare();
+  const done = () => toast("Unticked items copied");
   const fallback = () => {
-    const ta = $("#share-text"); ta.focus(); ta.select();
-    try { document.execCommand("copy"); done(); } catch (e) { toast("Couldn’t copy. Select the text manually."); }
+    const ta = document.createElement("textarea"); ta.value = out; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) { toast("Couldn’t copy"); }
+    ta.remove();
   };
-  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
-}
-$("#share-open").onclick = () => { refreshShare(); $("#share").hidden = false; $("#share").scrollIntoView({ behavior: "smooth", block: "start" }); };
-$("#share-close").onclick = () => { $("#share").hidden = true; };
-$("#share-recipes").onchange = refreshShare;
-$("#share-copy").onclick = () => copyText($("#share-text").value);
-if (navigator.share) {
-  $("#share-native").hidden = false;
-  $("#share-native").onclick = () => navigator.share({ text: $("#share-text").value }).catch(() => {});
-}
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(out).then(done, fallback); else fallback();
+};
 
 
 /* ---------- Save to file ---------- */
@@ -587,7 +604,6 @@ function snapshot() {
   data["mp-checked"] = [...state.checked];
   data["mp-included-v2"] = [...state.included];
   data["mp-group"] = state.group;
-  data["mp-opt"] = state.showOpt;
   data["mp-recipe"] = state.recipe;
   data["mp-misc"] = state.misc;
   return data;
@@ -658,17 +674,18 @@ $("#save-file").onclick = saveToFile;
 
 /* ---------- Recipes ---------- */
 function renderRecipePills() {
-  const box = $("#recipe-pills"); box.innerHTML = "";
-  RECIPES.forEach(r => {
-    const b = document.createElement("button");
-    b.className = "pill"; b.type = "button";
-    b.style.setProperty("--dot", r.color);
-    b.setAttribute("aria-pressed", state.recipe === r.id);
-    b.innerHTML = `<span class="dot" style="background:${r.color}"></span>${esc(r.name)}`;
-    b.onclick = () => { state.recipe = r.id; store.set("mp-recipe", r.id); renderRecipePills(); renderRecipe(); };
-    box.appendChild(b);
-  });
+  const box = $("#rec-cards"), q = ($("#rec-search").value || "").toLowerCase().trim();
+  const list = RECIPES.filter(r => !q || (r.name + " " + (r.creator || "") + " " + (r.source || "")).toLowerCase().indexOf(q) >= 0);
+  $("#rec-sub").textContent = RECIPES.length ? `${RECIPES.length} saved · ${RECIPES.filter(r => state.included.has(r.id)).length} on the list` : "";
+  if (!list.length) { box.innerHTML = `<div class="empty">${RECIPES.length ? "No recipes match." : "No recipes yet. Tap Add below to paste one in."}</div>`; return; }
+  box.innerHTML = list.map(r => `<div class="rcard"><button type="button" class="rcard-main" data-open="${r.id}">${r.photo && r.photo.indexOf("data:image/") === 0 ? `<img class="rthumb" src="${r.photo}" alt="">` : `<span class="rthumb ph" style="--rc:${r.color}"></span>`}<span class="rtxt"><b>${esc(r.name)}</b><span>${esc(r.creator || r.source || "")}</span></span></button><button type="button" class="sw" role="switch" aria-checked="${state.included.has(r.id)}" aria-label="Include ${esc(r.name)} on the shopping list" data-sw="${r.id}"></button></div>`).join("");
 }
+$("#rec-cards").addEventListener("click", e => {
+  const o = e.target.closest("[data-open]"); if (o) { openRecipe(o.dataset.open); return; }
+  const w = e.target.closest("[data-sw]");
+  if (w) { const id = w.dataset.sw; state.included.has(id) ? state.included.delete(id) : state.included.add(id); store.set("mp-included-v2", [...state.included]); renderToggles(); renderShopping(); renderRecipePills(); }
+});
+$("#rec-search").oninput = renderRecipePills;
 function renderRecipe() {
   const el = $("#recipe");
   const r = byId(state.recipe);
@@ -709,7 +726,7 @@ function renderRecipe() {
     delete state.servings[r.id]; store.set("mp-servings", state.servings);
     [...state.checked].forEach(id => { if (id.indexOf(r.id + "-") === 0) state.checked.delete(id); }); store.set("mp-checked", [...state.checked]);
     rebuildItems(); state.recipe = RECIPES.length ? RECIPES[0].id : null; store.set("mp-recipe", state.recipe);
-    renderRecipePills(); renderRecipe(); renderToggles(); renderShopping(); toast("Recipe deleted");
+    renderRecipePills(); renderRecipe(); renderToggles(); renderShopping(); setRecMode("list"); toast("Recipe deleted");
   };
 }
 
@@ -803,7 +820,7 @@ function openEdit(r) {
   editingId = r.id;
   $("#add-name").value = r.name; $("#add-creator").value = r.creator || ""; $("#add-serves").value = r.serves; $("#add-url").value = r.url || "";
   $("#add-text").value = recipeToText(r); $("#add-title").textContent = "Recipe details"; $("#add-save").textContent = "Save changes";
-  pendingPhoto = undefined; showPhotoPrev(r.photo || ""); $("#add-panel").hidden = false; $("#add-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+  pendingPhoto = undefined; showPhotoPrev(r.photo || ""); setRecMode("form"); window.scrollTo(0, 0);
 }
 function saveRecipe() {
   const { p, name, serves, url, creator } = recipeFromPanel();
@@ -816,43 +833,55 @@ function saveRecipe() {
     Object.assign(r, { name, creator, serves, url: host ? url : "", source: host, note: p.note || r.note, items: p.items, steps: p.steps });
     store.set("mp-recipes", RECIPES); store.set("mp-servings", state.servings);
     [...state.checked].forEach(id => { if (id.indexOf(r.id + "-") === 0) state.checked.delete(id); }); store.set("mp-checked", [...state.checked]);
-    rebuildItems(); closeAdd(); renderRecipePills(); renderRecipe(); renderToggles(); renderShopping(); toast("Changes saved"); return;
+    rebuildItems(); closeAdd("detail"); renderRecipePills(); renderRecipe(); renderToggles(); renderShopping(); toast("Changes saved"); return;
   }
   const r = { id: "r" + Date.now().toString(36), name, serves, url: host ? url : "", source: host, creator, photo: pendingPhoto || "", note: p.note, color: "var(" + COLORS[RECIPES.length % COLORS.length] + ")", items: p.items, steps: p.steps };
   RECIPES.push(r); store.set("mp-recipes", RECIPES);
   state.included.add(r.id); store.set("mp-included-v2", [...state.included]);
   state.recipe = r.id; store.set("mp-recipe", r.id);
-  rebuildItems(); closeAdd();
+  rebuildItems(); closeAdd("detail");
   renderRecipePills(); renderRecipe(); renderToggles(); renderShopping(); toast("Recipe added");
 }
-function closeAdd() { editingId = null; pendingPhoto = undefined; showPhotoPrev(""); $("#add-title").textContent = "Recipe details"; $("#add-save").textContent = "Save recipe"; $("#add-panel").hidden = true; ["#add-name", "#add-creator", "#add-serves", "#add-url", "#add-text"].forEach(x => $(x).value = ""); $("#add-preview").innerHTML = ""; }
-$("#add-open").onclick = () => { $("#add-panel").hidden = false; $("#add-text").focus(); };
-$("#add-cancel").onclick = closeAdd;
+function closeAdd(mode) { const wasEdit = !!editingId; editingId = null; pendingPhoto = undefined; showPhotoPrev(""); $("#add-title").textContent = "Recipe details"; $("#add-save").textContent = "Save recipe"; ["#add-name", "#add-creator", "#add-serves", "#add-url", "#add-text"].forEach(x => $(x).value = ""); $("#add-preview").innerHTML = ""; setRecMode(mode || (wasEdit ? "detail" : "list")); window.scrollTo(0, 0); }
+$("#add-cancel").onclick = () => closeAdd();
 $("#add-read").onclick = previewRecipe;
 $("#add-save").onclick = saveRecipe;
 
 /* ---------- Tabs ---------- */
+let recMode = "list";
+function syncTabs() {
+  const shop = !$("#view-shop").hidden, form = recMode === "form" && !editingId;
+  $("#tab-shop").setAttribute("aria-selected", shop);
+  $("#tab-recipes").setAttribute("aria-selected", !shop && !form);
+  $("#tab-add").setAttribute("aria-selected", !shop && form);
+}
+function setRecMode(m) {
+  recMode = m;
+  $("#rec-list-view").hidden = m !== "list"; $("#rec-detail-view").hidden = m !== "detail"; $("#add-panel").hidden = m !== "form";
+  syncTabs();
+}
 function showTab(name) {
   const shop = name === "shop";
-  $("#tab-shop").setAttribute("aria-selected", shop);
-  $("#tab-recipes").setAttribute("aria-selected", !shop);
   $("#view-shop").hidden = !shop;
   $("#view-recipes").hidden = shop;
+  if (name === "recipes") setRecMode("list"); else syncTabs();
   window.scrollTo(0, 0);
 }
 function openRecipe(id) {
   state.recipe = id; store.set("mp-recipe", id);
-  renderRecipePills(); renderRecipe(); showTab("recipes");
+  renderRecipe(); showTab("recipes"); setRecMode("detail");
 }
 $("#tab-shop").onclick = () => showTab("shop");
 $("#tab-recipes").onclick = () => showTab("recipes");
+$("#tab-add").onclick = () => { showTab("recipes"); closeAdd("form"); $("#add-text").focus({ preventScroll: true }); };
+$("#rec-back").onclick = () => setRecMode("list");
 
 /* ---------- Init ---------- */
 renderToggles(); renderControls(); renderShopping(); renderMisc(); dirty = false; updateSaveNote();
 if (location.protocol !== "file:") document.documentElement.classList.add("hosted");
 try { if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js"); } catch (e) {}
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
-renderRecipePills(); renderRecipe();
+renderRecipePills(); renderRecipe(); setRecMode("list");
 </script>
 </body>
 </html>
